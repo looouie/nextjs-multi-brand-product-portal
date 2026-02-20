@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "strict": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@repo/ui/*": ["packages/ui/*"],
+      "@repo/brand-config/*": ["packages/brand-config/*"],
+      "@repo/constants/*": ["packages/constants/*"],
+      "@repo/types/*": ["packages/types/*"],
+      "@repo/utils/*": ["packages/utils/*"]
+    }
+  }
+}
