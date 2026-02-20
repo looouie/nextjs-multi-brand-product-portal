@@ -1,0 +1,7 @@
+import type { BrandConfig } from "@repo/types";
+
+export const projectAConfig: BrandConfig = {
+  theme: {
+    primaryColor: "green",
+  },
+};
