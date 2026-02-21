@@ -1,3 +1,17 @@
+import { MARKETS } from "@repo/constants";
+import { notFound } from "next/navigation";
+import { ProductCard } from "@repo/ui";
+
+export const revalidate = 300; // ISR: regenerate every 5 minutes
+
+type Product = {
+  id: number;
+  title: string;
+  price: number;
+  thumbnail: string;
+  category: string;
+};
+
 async function fetchProducts(): Promise<Product[]> {
   const res = await fetch("https://dummyjson.com/products?limit=30", {
     next: { revalidate: 300 },
@@ -11,7 +25,37 @@ async function fetchProducts(): Promise<Product[]> {
   return data.products;
 }
 
-export default async function ProductsPage() {
-  const { products } = fetchProducts();
-  console.log(products);
+export default async function ProductsPage({
+  params,
+}: {
+  params: Promise<{ market: string }>;
+}) {
+  const { market } = await params;
+
+  if (!MARKETS.includes(market as any)) {
+    notFound();
+  }
+
+  const products = await fetchProducts();
+
+  return (
+    <div className="px-8 py-10 max-w-7xl mx-auto">
+      <h1 className="text-3xl font-bold mb-8 text-center">
+        Products — {market.toUpperCase()}
+      </h1>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+        {products.map((product) => (
+          <ProductCard
+            key={product.id}
+            id={product.id}
+            title={product.title}
+            price={product.price}
+            thumbnail={product.thumbnail}
+            category={product.category}
+          />
+        ))}
+      </div>
+    </div>
+  );
 }
