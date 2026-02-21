@@ -1,0 +1,76 @@
+import { MARKETS } from "@repo/constants";
+import { notFound } from "next/navigation";
+import Image from "next/image";
+
+type Product = {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  thumbnail: string;
+  images: string[];
+  category: string;
+  stock: number;
+  rating: number;
+};
+
+async function fetchProduct(id: string): Promise<Product | null> {
+  const res = await fetch(`https://dummyjson.com/products/${id}`, {
+    next: { revalidate: 300 },
+  });
+
+  if (!res.ok) {
+    return null;
+  }
+
+  return res.json();
+}
+
+export const revalidate = 300;
+
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ market: string; slug: string }>;
+}) {
+  const { market, slug } = await params;
+
+  if (!MARKETS.includes(market as any)) {
+    notFound();
+  }
+
+  const product = await fetchProduct(slug);
+
+  if (!product) {
+    notFound();
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-8">
+      <div className="w-full max-w-4xl">
+        <div className="bg-red-100 grid md:grid-cols-2 gap-10 p-8 rounded-xl">
+          <Image
+            src={product.images?.[0] || product.thumbnail}
+            alt={`${product.title}-${product.id}`}
+            width={300}
+            height={300}
+            className="rounded-md"
+          />
+          <div>
+            <h1 className="text-3xl font-bold mb-4">{product.title}</h1>
+
+            <p className="text-gray-600 mb-4">{product.description}</p>
+
+            <p className="text-2xl font-bold mb-4">${product.price}</p>
+
+            <div className="space-y-2 text-sm text-gray-500">
+              <p>Category: {product.category}</p>
+              <p>Stock: {product.stock}</p>
+              <p>Rating: ⭐ {product.rating}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
