@@ -4,4 +4,8 @@ export const projectAConfig: BrandConfig = {
   theme: {
     primaryColor: "green",
   },
+  productCard: {
+    layout: "vertical",
+    showCategory: false,
+  },
 };
