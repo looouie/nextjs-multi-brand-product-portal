@@ -9,13 +9,16 @@ type ProductCardProps = {
   price: number;
   thumbnail: string;
   category: string;
+  action?: React.ReactNode;
 };
 
 export function ProductCard({
+  id,
   title,
   price,
   thumbnail,
   category,
+  action,
 }: ProductCardProps) {
   const { theme, productCard } = useBrand();
 
@@ -23,6 +26,7 @@ export function ProductCard({
 
   return (
     <div
+      key={id}
       className={clsx(
         "rounded-2xl border bg-white transition-all duration-300",
         isVertical
@@ -90,16 +94,7 @@ export function ProductCard({
           >
             ${price}
           </p>
-
-          <button
-            style={{ backgroundColor: theme.primaryColor }}
-            className={clsx(
-              "transition w-full text-white hover:opacity-90",
-              isVertical ? "py-3 rounded-xl" : "rounded-md py-1 text-sm",
-            )}
-          >
-            {isVertical ? "View Details" : "View"}
-          </button>
+          {action}
         </div>
       </div>
     </div>

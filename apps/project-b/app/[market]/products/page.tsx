@@ -1,7 +1,8 @@
 import { MARKETS } from "@repo/constants";
 import { notFound } from "next/navigation";
-import { ProductCard } from "@repo/ui";
+import { ProductCard, Button } from "@repo/ui";
 import { shuffleTopTen } from "@repo/utils/shuffle";
+import Link from "next/link";
 
 export const revalidate = 300; // ISR: regenerate every 5 minutes
 
@@ -55,6 +56,11 @@ export default async function ProductsPage({
             price={product.price}
             thumbnail={product.thumbnail}
             category={product.category}
+            action={
+              <Link href={`/${market}/product/${product.id}`}>
+                <Button className="w-full">View</Button>
+              </Link>
+            }
           />
         ))}
       </div>
