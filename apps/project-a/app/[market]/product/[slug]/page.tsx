@@ -26,7 +26,26 @@ async function fetchProduct(id: string): Promise<Product | null> {
   return res.json();
 }
 
-export const revalidate = 300;
+export const revalidate = 300; // ISR: regenerate every 5 minutes
+
+/**
+ * Pre-render only 10 products to optimize
+ * first-load performance and SEO.
+ *
+ * Remaining product pages are generated on-demand via ISR
+ * to avoid long build times and large static output.
+ */
+export async function generateStaticParams() {
+  const res = await fetch("https://dummyjson.com/products?limit=10");
+  const data = await res.json();
+
+  return data.products.flatMap((product: any) =>
+    MARKETS.map((market) => ({
+      market,
+      slug: product.id.toString(),
+    })),
+  );
+}
 
 export default async function ProductDetailPage({
   params,
