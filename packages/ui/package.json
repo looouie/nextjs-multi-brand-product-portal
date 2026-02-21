@@ -12,7 +12,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@repo/brand-config": "workspace:*"
+    "@repo/brand-config": "workspace:*",
+    "clsx": "^2.1.1"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
