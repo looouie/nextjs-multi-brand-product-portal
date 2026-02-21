@@ -1,6 +1,7 @@
 import { MARKETS } from "@repo/constants";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@repo/ui";
+import { shuffleTopTen } from "@repo/utils";
 
 export const revalidate = 300; // ISR: regenerate every 5 minutes
 
@@ -37,6 +38,7 @@ export default async function ProductsPage({
   }
 
   const products = await fetchProducts();
+  const shuffledProducts = shuffleTopTen(products);
 
   return (
     <div className="px-8 py-10 max-w-7xl mx-auto">
@@ -45,7 +47,7 @@ export default async function ProductsPage({
       </h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-        {products.map((product) => (
+        {shuffledProducts.map((product) => (
           <ProductCard
             key={product.id}
             id={product.id}
