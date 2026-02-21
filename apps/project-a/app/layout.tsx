@@ -1,3 +1,4 @@
+import "./globals.css";
 import { BrandProvider, projectAConfig } from "@repo/brand-config";
 
 export default function RootLayout({
