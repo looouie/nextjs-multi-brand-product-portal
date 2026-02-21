@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext } from "react";
 import type { BrandConfig } from "@repo/types";
 
-const BrandContext = createContext<BrandConfig | null>(null);
+export const BrandContext = createContext<BrandConfig | null>(null);
 
 export function BrandProvider({
   config,
