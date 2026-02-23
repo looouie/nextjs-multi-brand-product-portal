@@ -2,7 +2,12 @@ import { users } from "@repo/constants";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  params,
+}: {
+  params: Promise<{ market: string }>;
+}) {
+  const { market } = await params;
   async function login(formData: FormData) {
     // Marked as a Server Action so authentication logic runs securely
     // on the server and can access cookies() and redirect().
@@ -26,7 +31,7 @@ export default function LoginPage() {
       path: "/",
     });
 
-    redirect("/en/products"); // temporary, will fix market redirect later
+    redirect(`/${market}/products`);
   }
 
   return (
