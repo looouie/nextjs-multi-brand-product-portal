@@ -1,6 +1,7 @@
 import { MARKETS } from "@repo/constants";
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import { isAuthenticated } from "../../../lib/auth";
 
 type Product = {
   id: number;
@@ -64,6 +65,8 @@ export default async function ProductDetailPage({
     notFound();
   }
 
+  const loggedIn = await isAuthenticated();
+
   return (
     <div className="min-h-screen flex items-center justify-center px-8">
       <div className="w-full max-w-4xl">
@@ -89,6 +92,16 @@ export default async function ProductDetailPage({
             </div>
           </div>
         </div>
+
+        {loggedIn && (
+          <div className="mt-8 p-4 border rounded bg-gray-50">
+            <h3 className="font-semibold mb-2">Exclusive Member Information</h3>
+            <p>
+              This extended product analytics is visible only to logged-in
+              users.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
