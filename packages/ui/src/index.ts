@@ -1,2 +1,2 @@
-export { Button } from "./button";
-export { ProductCard } from "./ProductCard";
+export { Button } from "./Button/Button";
+export { ProductCard } from "./ProductCard/ProductCard";
