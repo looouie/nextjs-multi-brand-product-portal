@@ -27,6 +27,19 @@ async function fetchProducts(): Promise<Product[]> {
   return data.products;
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ market: string }>;
+}) {
+  const { market } = await params;
+
+  return {
+    title: `Products - ${market.toUpperCase()} Market`,
+    description: `Demo products available in the ${market.toUpperCase()} market.`,
+  };
+}
+
 export default async function ProductsPage({
   params,
 }: {
