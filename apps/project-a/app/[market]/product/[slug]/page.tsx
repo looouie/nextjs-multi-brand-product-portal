@@ -48,6 +48,22 @@ export async function generateStaticParams() {
   );
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ market: string; slug: string }>;
+}) {
+  const { slug } = await params;
+
+  const res = await fetch(`https://dummyjson.com/products/${slug}`);
+  const product = await res.json();
+
+  return {
+    title: product.title,
+    description: product.description,
+  };
+}
+
 export default async function ProductDetailPage({
   params,
 }: {
