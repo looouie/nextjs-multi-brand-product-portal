@@ -1,4 +1,4 @@
-import { users } from "@repo/constants";
+import { validateUser } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -16,9 +16,7 @@ export default async function LoginPage({
     const username = formData.get("username") as string;
     const password = formData.get("password") as string;
 
-    const user = users.find(
-      (u) => u.username === username && u.password === password,
-    );
+    const user = validateUser(username, password);
 
     if (!user) {
       return;
