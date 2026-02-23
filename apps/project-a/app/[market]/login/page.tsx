@@ -1,4 +1,3 @@
-import { users } from "@repo/constants";
 import { validateUser } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";

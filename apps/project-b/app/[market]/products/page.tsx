@@ -1,7 +1,7 @@
 import { MARKETS } from "@repo/constants";
 import { notFound } from "next/navigation";
 import { ProductCard, Button } from "@repo/ui";
-import { shuffleTopTen } from "@repo/utils/shuffle";
+import { shuffleTopTen } from "@repo/utils";
 import Link from "next/link";
 
 export const revalidate = 300; // ISR: regenerate every 5 minutes
