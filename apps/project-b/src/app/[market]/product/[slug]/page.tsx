@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { cache } from "react";
 import { isAuthenticated } from "@/lib/auth";
+import { ProductStockInfo } from "@/components/ProductStockInfo";
 
 type Product = {
   id: number;
@@ -110,7 +111,7 @@ export default async function ProductDetailPage({
 
             <div className="space-y-2 text-sm text-gray-500">
               <p>Category: {product.category}</p>
-              <p>Stock: {product.stock}</p>
+              <ProductStockInfo stock={product.stock} />
               <p>Rating: ⭐ {product.rating}</p>
             </div>
           </div>
