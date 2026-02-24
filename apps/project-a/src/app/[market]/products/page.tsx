@@ -2,6 +2,7 @@ import { MARKETS } from "@repo/constants";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ProductGrid from "./ProductGrid";
+import GridSkeleton from "./GridSkeleton";
 
 export const revalidate = 300; // ISR: regenerate every 5 minutes
 
@@ -36,7 +37,7 @@ export default async function ProductsPage({
       </h1>
 
       {/* PPR: immediately renders static shell, ProductGrid streams when data resolves */}
-      <Suspense>
+      <Suspense fallback={<GridSkeleton />}>
         <ProductGrid market={market} />
       </Suspense>
     </div>
