@@ -17,7 +17,12 @@ type Product = {
   rating: number;
 };
 
+// React cache(): deduplicates getProduct calls within the same request
+// in this case, between generateMetadata and the page component.
+// This is NOT persistent caching — it only memoizes per render cycle.
 const getProduct = cache(async (id: string): Promise<Product | null> => {
+  // Next.js fetch cache: enables ISR by caching the API response
+  // and revalidating it every 300 seconds across requests.
   const res = await fetch(`https://dummyjson.com/products/${id}`, {
     next: { revalidate: 300 },
   });
