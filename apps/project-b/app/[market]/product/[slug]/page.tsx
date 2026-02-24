@@ -1,6 +1,7 @@
 import { MARKETS } from "@repo/constants";
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import { cache } from "react";
 import { isAuthenticated } from "../../../lib/auth";
 
 type Product = {
@@ -15,17 +16,15 @@ type Product = {
   rating: number;
 };
 
-async function fetchProduct(id: string): Promise<Product | null> {
+const getProduct = cache(async (id: string): Promise<Product | null> => {
   const res = await fetch(`https://dummyjson.com/products/${id}`, {
     next: { revalidate: 300 },
   });
 
-  if (!res.ok) {
-    return null;
-  }
+  if (!res.ok) return null;
 
   return res.json();
-}
+});
 
 export const revalidate = 300; // ISR: regenerate every 5 minutes
 
@@ -55,12 +54,20 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
 
-  const res = await fetch(`https://dummyjson.com/products/${slug}`);
-  const product = await res.json();
+  const product = await getProduct(slug);
+
+  if (!product) {
+    return {
+      title: "Product not found",
+    };
+  }
 
   return {
     title: product.title,
     description: product.description,
+    openGraph: {
+      image: [product.thumbnail],
+    },
   };
 }
 
@@ -75,7 +82,7 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  const product = await fetchProduct(slug);
+  const product = await getProduct(slug);
 
   if (!product) {
     notFound();
