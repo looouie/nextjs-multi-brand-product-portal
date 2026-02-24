@@ -1,135 +1,279 @@
-# Turborepo starter
+# Multi-Brand Product Portal (Next.js 16 Monorepo) 
 
-This Turborepo starter is maintained by the Turborepo core team.
+A scalable, multi-brand product portal built with Next.js 16 (App Router), React 19, and Turborepo.
 
-## Using this example
+The project demonstrates:
+- Multi-brand architecture in a monorepo
+- Config-driven UI customization
+- Market-based routing
+- Incremental Static Regeneration (ISR)
+- Partial Pre-Rendering (PPR)
+- Feature flags & mocked API switching
+- Server-side authentication
+- Strong TypeScript typing
 
-Run the following command:
 
-```sh
-npx create-turbo@latest
+## 🛠 Setup Instructions
+
+### 1️⃣ Prerequisites
+- Node.js ≥ 18
+- pnpm ≥ 8
+
+### 2️⃣ Install dependencies
+From the repository root:
+```bash
+pnpm install
+```
+### 3️⃣ Run Locally (Development Mode)
+Run a specific brand:
+```bash
+pnpm dev --filter=project-a
+pnpm dev --filter=project-b
+```
+Or Run all apps:
+```bash
+pnpm dev
 ```
 
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
+### 4️⃣ Build for Production
+Build a specific brand:
+```bash
+pnpm build --filter=project-a
+pnpm build --filter=project-b
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+Or build the entire monorepo:
+```bash
+pnpm build
+```
+### 5️⃣ Run Tests
+```bash
+pnpm run test
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## 🏗 Architecture Decisions & Trade-Offs
 
+### Monorepo Structure
 ```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+apps/
+  project-a/
+  project-b/
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+packages/
+  brand-config/
+  constants/
+  types/
+  ui/
+  utils/
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### Why Monorepo?
+- Avoid code duplication
+- are UI and business logic safely
+- Allow brand-specific customization
+- Independent brand builds
 
+## Brand Customization Strategy
+Each brand injects its configuration once at the root layout:
+```tsx
+<BrandProvider config={projectAConfig}>
 ```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+From there, all ared components consume configuration via useBrand().
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+## What is configurable?
+- Theme (primary color)
+- Layout (vertical vs horizontal)
+- Visibility (category, stock)
+- Feature flags (experimental API)
+
+This ensures:
+- No conditional branching scattered across components
+- DRY architecture
+- Centralized brand logic
+
+## Market Routing
+Each brand supports:
+- /en
+- /ca
+
+## Data Fetching Strategy
+The project uses server-first data fetching via the Next.js App Router.
+
+### Products Page
+- Product uffle on top 10 items
+- SEO-friendly server-rendered output
+  
+### Partial Pre-Rendering (Next.js 16)
+Products page splits static ell and streamed grid:
+```tsx
+<Suspense fallback={<GridSkeleton />}>
+  <ProductGrid />
+</Suspense>
+```
+Benefits:
+- Faster initial HTML response
+- Better perceived performance
+- Modern Next 16 streaming pattern
+
+## Cache Strategy
+
+This project uses a layered caching approach combining React memoization, Next.js fetch caching, and Incremental Static Regeneration (ISR).
+
+The goal is to:
+
+- Avoid redundant fetches
+- Improve performance
+- Preserve SEO
+- Keep build times controlled
+- Demonstrate modern Next.js 16 data patterns
+
+### 1️⃣ Request-Level Memoization (React `cache()`)
+
+In the Product Detail page, data fetching is wrapped with React’s cache():
+```js
+const getProduct = cache(async (id: string) => {
+  const res = await fetch(...);
+  return res.json();
+});
+```
+What this does
+- Deduplicates calls to `getProduct()` within the same request
+- Prevents double-fetching between:
+  - `generateMetadata()`
+  - The page component itself
+
+This ensures that product data is fetched only once per render cycle.
+
+⚠️ Important:
+`cache()` is not persistent caching.
+It memoizes per request only.
+
+### 2️⃣ Next.js Fetch Cache + ISR
+
+All product fetches use:
+```js
+fetch(url, {
+  next: { revalidate: 300 },
+});
+```
+And pages define:
+```js
+export const revalidate = 300;
 ```
 
-### Remote Caching
+What this provides
+- API responses are cached across requests
+- Pages are regenerated every 5 minutes
+- Search engines always receive server-rendered HTML
+- Product updates automatically propagate
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+This satisfies the requirement:
+- Provide updated versions of the page every 5 minutes.
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+### 3️⃣ Hybrid Static + On-Demand Generation
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
+In the Product Detail page:
+```js
+export async function generateStaticParams()
 ```
-cd my-turborepo
+Only the first 10 products per market are pre-rendered.
 
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
+Remaining product pages:
+- Are generated on-demand
+- Are cached via ISR
+- Avoid long build times
+- Keep static output size controlled
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+This is a balanced trade-off between:
+- SEO coverage
+- Performance
+- Build scalability
+
+## Authentication Strategy
+- Server Actions
+- HTTP-only cookies
+- JSON-based credential validation
+- Server-side conditional rendering
+
+SEO is preserved because:
+- Core product content is always server-rendered
+- Only extended information is gated
+
+Trade-off:
+- Simple cookie-based auth (intentionally lightweight for assessment).
+
+## Feature Flags & Mocked API
+ProjectB includes:
+```js
+/api/experimental-products
+```
+Feature flag controls API switching:
+```json
+enableExperimentalAPI: true
+```
+This simulates:
+- Controlled rollout
+- Unreleased backend endpoint
+- Brand-specific behavior
+
+
+## Shared Component Architecture Approach
+Shared components live in:
+```
+packages/ui
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+They are:
+- Framework-agnostic
+- Independent from Next.js
+- Brand-config driven
+- Strongly typed
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### Example: ProductCard
 
+Instead of duplicating ProductCard for each brand, layout and logic are controlled via config:
+```tsx
+productCard: {
+  layout: "vertical" | "horizontal",
+  showCategory: boolean
+}
 ```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
+Behavior changes without modifying the component itself.
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+### Example: Button
+
+Button styling adapts dynamically using:
+```js
+theme.primaryColor
 ```
+No brand-specific button component exists.
 
-## Useful Links
+###  Key Design Principle
+- shared components are generic.
+- Brand differences are configuration-driven.
 
-Learn more about the power of Turborepo:
+This ensures:
+- Scalability to more brands
+- Clean separation of concerns
+- Minimal duplication
+- Easy future expansion
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+## 🧪 Testing Strategy
+
+- Unit tests for ared UI components
+- Integration test for authentication logic
+- Brand layout behavior verification
+
+Tests focus on:
+- Config-driven rendering
+- Business logic validation
+- Component isolation
+
+## 🏁 Summary
+
+This implementation focuses on:
+- DRY architecture
+- Strong typing
+- Clean separation of concerns
+- Modern Next.js 16 features
+- Config-driven brand scalability
+- Production-oriented thinking
