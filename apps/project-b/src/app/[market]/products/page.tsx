@@ -1,4 +1,4 @@
-import { MARKETS } from "@repo/constants";
+import { isValidMarket } from "@repo/constants";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ProductGrid from "./ProductGrid";
@@ -26,9 +26,10 @@ export default async function ProductsPage({
 }) {
   const { market } = await params;
 
-  if (!MARKETS.includes(market as any)) {
+  if (!isValidMarket(market)) {
     notFound();
   }
+
   return (
     <div className="px-8 py-10 max-w-7xl mx-auto">
       <h1 className="text-3xl font-bold mb-8 text-center">
