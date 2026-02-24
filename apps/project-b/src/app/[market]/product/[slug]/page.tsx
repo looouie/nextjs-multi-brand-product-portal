@@ -2,7 +2,7 @@ import { MARKETS } from "@repo/constants";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { cache } from "react";
-import { isAuthenticated } from "../../../lib/auth";
+import { isAuthenticated } from "@/lib/auth";
 
 type Product = {
   id: number;

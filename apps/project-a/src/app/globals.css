@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* External UI package */
-@source "../../../packages/ui/src/**/*.{ts,tsx}";
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
 
 /* App code */
 @source "./**/*.{ts,tsx}";
