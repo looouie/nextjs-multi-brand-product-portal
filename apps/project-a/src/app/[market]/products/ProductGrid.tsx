@@ -1,6 +1,7 @@
 import { ProductCard, Button } from "@repo/ui";
 import Link from "next/link";
 import { shuffleTopTen } from "@repo/utils";
+import { projectAConfig } from "@repo/brand-config";
 
 type Product = {
   id: number;
@@ -11,7 +12,13 @@ type Product = {
 };
 
 async function fetchProducts(): Promise<Product[]> {
-  const res = await fetch("https://dummyjson.com/products?limit=30", {
+  const useExperimental = projectAConfig.features.enableExperimentalAPI;
+
+  const url = useExperimental
+    ? "http://localhost:3000/api/experimental-products"
+    : "https://dummyjson.com/products?limit=30";
+
+  const res = await fetch(url, {
     next: { revalidate: 300 },
   });
 
