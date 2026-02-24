@@ -8,4 +8,8 @@ export const projectAConfig: BrandConfig = {
     layout: "vertical",
     showCategory: false,
   },
+  features: {
+    enableExperimentalAPI: false,
+    showStockLevel: false,
+  },
 };
