@@ -20,6 +20,10 @@ describe("ProductCard", () => {
             layout: "vertical",
             showCategory: false,
           },
+          features: {
+            enableExperimentalAPI: false,
+            showStockLevel: false,
+          },
         }}
       >
         <ProductCard {...mockProduct} />
@@ -39,6 +43,10 @@ describe("ProductCard", () => {
             layout: "horizontal",
             showCategory: true,
           },
+          features: {
+            enableExperimentalAPI: false,
+            showStockLevel: false,
+          },
         }}
       >
         <ProductCard {...mockProduct} />
@@ -56,6 +64,10 @@ describe("ProductCard", () => {
           productCard: {
             layout: "vertical",
             showCategory: false,
+          },
+          features: {
+            enableExperimentalAPI: false,
+            showStockLevel: false,
           },
         }}
       >

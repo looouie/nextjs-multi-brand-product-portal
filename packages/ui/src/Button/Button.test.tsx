@@ -10,6 +10,10 @@ const renderWithBrand = (
       layout: "vertical" as const,
       showCategory: false,
     },
+    features: {
+      enableExperimentalAPI: false,
+      showStockLevel: false,
+    },
   },
 ) => {
   return render(<BrandProvider config={config}>{ui}</BrandProvider>);
