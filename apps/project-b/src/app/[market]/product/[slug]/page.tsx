@@ -4,6 +4,7 @@ import Image from "next/image";
 import { cache } from "react";
 import { isAuthenticated } from "@/lib/auth";
 import { ProductStockInfo } from "@/components/ProductStockInfo";
+import { isValidMarket } from "@repo/constants";
 
 type Product = {
   id: number;
@@ -45,7 +46,7 @@ export async function generateStaticParams() {
   const res = await fetch("https://dummyjson.com/products?limit=10");
   const data = await res.json();
 
-  return data.products.flatMap((product: any) =>
+  return data.products.flatMap((product: Product) =>
     MARKETS.map((market) => ({
       market,
       slug: product.id.toString(),
@@ -84,7 +85,7 @@ export default async function ProductDetailPage({
 }) {
   const { market, slug } = await params;
 
-  if (!MARKETS.includes(market as any)) {
+  if (!isValidMarket(market)) {
     notFound();
   }
 

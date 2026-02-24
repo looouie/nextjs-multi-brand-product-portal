@@ -4,6 +4,7 @@ import Image from "next/image";
 import { cache } from "react";
 import { isAuthenticated } from "@/lib/auth";
 import { ProductStockInfo } from "@/components/ProductStockInfo";
+import { isValidMarket } from "@repo/constants";
 
 type Product = {
   id: number;
@@ -84,7 +85,7 @@ export default async function ProductDetailPage({
 }) {
   const { market, slug } = await params;
 
-  if (!MARKETS.includes(market as any)) {
+  if (!isValidMarket(market)) {
     notFound();
   }
 
