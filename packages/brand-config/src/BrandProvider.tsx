@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext } from "react";
+import React, { createContext } from "react";
 import type { BrandConfig } from "@repo/types";
 
 export const BrandContext = createContext<BrandConfig | null>(null);
